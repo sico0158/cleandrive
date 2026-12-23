@@ -1,0 +1,10 @@
+{
+  "_about": "PC 주인이 손으로 정하는 값. \"*\"는 모든 PC, PC 이름(hostname)으로 적은 항목은 그 PC에만 적용. protect = 더 지킬 자리(경로), protectNames = 어디에 있든 지킬 폴더 이름, keepSeed = '항상 두기' 목록을 처음 만들 때 넣는 값(그 뒤로는 PC의 목록 파일이 원본). 키는 경로(%환경 변수% 가능)나 kind:<꼬리표>·rule:<줄 id>. 내 PC 값은 이 파일을 고치지 말고 같은 꼴로 %LOCALAPPDATA%/drive-clean/pc.json 에 적으면 합쳐 읽는다",
+  "*": {
+    "protect": [],
+    "protectNames": [],
+    "keepSeed": [
+      { "key": "%USERPROFILE%/Downloads", "label": "다운로드 폴더" }
+    ]
+  }
+}

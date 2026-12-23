@@ -1,0 +1,16 @@
+# test folders, screenshots and results made by the tests (temp/test-run)
+temp/
+node_modules/
+# built files go to Releases, not into the repository
+*.exe
+*.zip
+# per-PC state and logs: they live in %LOCALAPPDATA%/drive-clean, never here
+settings.json
+log.tsv
+keep.json
+winapp2.ini
+*.log
+.env*
+publish-block.txt
+shots/
+test-results/

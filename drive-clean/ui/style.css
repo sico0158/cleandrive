@@ -1,0 +1,307 @@
+/* CUI (MIT) Copyright (c) 2026 The CUI authors */
+/* Colours, sizes and timings follow the design rules of CUI (https://github.com/yappologistic/CUI, MIT).
+   Only the values and rules were carried over; no code was copied.
+   Dark by default. For the light set: <html data-theme="light">. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* 면: 어두운 쪽이 낮다 (페이지 → 면 → 떠 있는 칸) */
+  --page:#121212; --surface:#181818; --raised:#1f1f1f; --muted:#242424;
+  --fg:#f2f2f2; --fg-2:#b4b4b4; --fg-3:#8c8c8c;
+  --border:#2b2b2b; --border-subtle:#222222; --edge:#676767; /* edge = 입력 칸처럼 선만으로 보이는 것의 3:1 선 */
+  --hover:rgba(242,242,242,.05); --active:rgba(242,242,242,.075);
+  --btn:rgba(242,242,242,.065); --btn-hover:rgba(242,242,242,.10); --btn-press:rgba(242,242,242,.13);
+  --primary:#e8e8e8; --primary-fg:#141414;
+  --ok:#55d69f; --warn:#f2bd68; --bad:#f2716c; --info:#7cc4f0;
+  --focus:rgba(85,173,255,.9);
+  --float:0 12px 32px -4px rgba(0,0,0,.42),0 1px 3px rgba(0,0,0,.28); /* 떠 있는 칸(메뉴·팝업·알림)만 그림자 */
+  /* 크기표 */
+  --h-sm:30px; --h-md:36px; --h-lg:44px;
+  --r-control:10px; --r-panel:14px; --r-surface:18px; --r-item:8px; --r-badge:5px;
+  /* 시간: 일 하나에 값 하나 */
+  --t-row:100ms; --t-hover:140ms; --t-state:180ms; --t-open:320ms; --t-pop:280ms; --t-leave:160ms;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --page:#ffffff; --surface:#ffffff; --raised:#ffffff; --muted:#f8f8f8;
+  --fg:#0b0b0b; --fg-2:#585858; --fg-3:#767676;
+  --border:#e3e3e3; --border-subtle:#f0f0f0; --edge:#949494;
+  --hover:rgba(11,11,11,.05); --active:rgba(11,11,11,.075);
+  --btn:rgba(11,11,11,.065); --btn-hover:rgba(11,11,11,.10); --btn-press:rgba(11,11,11,.13);
+  --primary:#1d1d1d; --primary-fg:#ffffff;
+  --ok:oklch(.50 .12 162); --warn:oklch(.55 .12 68); --bad:oklch(.55 .19 27); --info:oklch(.51 .11 240);
+  --focus:color-mix(in oklab,#353535 55%,#ffffff);
+  --float:0 12px 32px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+html,body{height:100%}
+/* 글자: 굵기는 400과 500 둘만. 위계는 크기·색·간격으로. 바뀌거나 줄 맞추는 숫자는 tabular */
+body{font-family:Pretendard,Inter,ui-sans-serif,system-ui,sans-serif;background:var(--page);color:var(--fg);font-size:13px;line-height:1.5;font-weight:400;-webkit-font-smoothing:antialiased}
+h1,h2,h3,b,strong{font-weight:500}
+.num{font-variant-numeric:tabular-nums}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace} /* 고정폭은 코드·경로·줄 맞춘 기술 자료에만 */
+[hidden]{display:none !important}
+/* 포커스 링은 키보드 포커스에만 */
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;transition:outline-color var(--t-hover) var(--ease)}
+
+/* ---- 단추: 기본 secondary, 높이 36(.sm 30, .lg 44), 모서리 10. 한 화면에 primary는 하나 ---- */
+.btn{font:inherit;font-size:13px;font-weight:500;line-height:20px;height:var(--h-md);padding:0 14px;border:1px solid transparent;border-radius:var(--r-control);background:var(--btn);color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;
+  transition:background-color var(--t-hover) var(--ease),border-color var(--t-hover) var(--ease),color var(--t-hover) var(--ease),transform var(--t-row) var(--spring)}
+.btn.sm{height:var(--h-sm);padding:0 11px}
+.btn.lg{height:var(--h-lg);padding:0 18px}
+.btn:hover:not(:disabled){background:var(--btn-hover)}
+.btn:active:not(:disabled){background:var(--btn-press);transform:scale(.97)} /* 올려도 커지지 않고, 누르면 0.97 */
+.btn.primary{background:var(--primary);color:var(--primary-fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)} /* 평평한 색 + 위쪽 옅은 빛 */
+.btn.primary:hover:not(:disabled){background:color-mix(in oklab,var(--primary) 90%,var(--page))}
+.btn.primary:active:not(:disabled){background:color-mix(in oklab,var(--primary) 82%,var(--page))}
+.btn.outline{background:transparent;border-color:var(--border)}
+.btn.outline:hover:not(:disabled){background:var(--hover);border-color:color-mix(in oklab,var(--border) 30%,var(--edge))}
+.btn.ghost{background:transparent}
+.btn.ghost:hover:not(:disabled){background:var(--hover)}
+.btn.danger{color:color-mix(in oklab,var(--fg) 20%,var(--bad));background:color-mix(in oklab,var(--surface) 82%,var(--bad))}
+.btn.danger:hover:not(:disabled){background:color-mix(in oklab,var(--surface) 74%,var(--bad))}
+.btn:disabled,.tog:disabled{opacity:.45;cursor:not-allowed} /* 꺼짐은 어디서나 45%, 마우스는 금지 표시, 올려도 반응 없음 */
+
+/* ---- 켜고 끄는 단추(여럿 고름): 고르면 강조색 면 ---- */
+.tog{font:inherit;font-size:13px;font-weight:500;height:var(--h-sm);padding:0 11px;border:1px solid var(--border);border-radius:var(--r-control);background:transparent;color:var(--fg-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background-color var(--t-state) var(--ease),border-color var(--t-hover) var(--ease),color var(--t-state) var(--ease),transform var(--t-row) var(--spring)}
+.tog:hover:not(:disabled){background:var(--hover);color:var(--fg);border-color:color-mix(in oklab,var(--border) 30%,var(--edge))}
+.tog:active:not(:disabled){transform:scale(.97)}
+.tog[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.tog .n{font-weight:400;opacity:.7}
+
+/* ---- 칸 나눔(하나만 고름): 트랙 36 안에 30짜리 칸, 여백 3, 모서리 10 → 칸 8 (안쪽 모서리 = 바깥 - 여백) ---- */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--r-control);background:var(--muted)}
+.seg button{font:inherit;font-size:13px;font-weight:500;height:var(--h-sm);padding:0 12px;border:0;border-radius:var(--r-item);background:transparent;color:var(--fg-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background-color var(--t-state) var(--ease),color var(--t-state) var(--ease)}
+.seg button:hover:not(:disabled){color:var(--fg)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.seg button.on,.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--btn-press);color:var(--fg)}
+.seg .n{font-weight:400;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.seg.wrapable{flex-wrap:wrap}
+/* 직접 넣는 값: 버튼과 같은 높이, 지금 값이 늘 보이고 값이 버튼에 없으면 눌린 색. − 값 + 단위, 안쪽 칸 24(여백 3, 모서리 8 → 5) */
+.seg .in{display:inline-flex;align-items:center;gap:2px;height:var(--h-sm);padding:0 6px 0 3px;border-radius:var(--r-item);color:var(--fg-2);font-size:13px;font-weight:500;cursor:text;
+  transition:background-color var(--t-state) var(--ease),color var(--t-state) var(--ease)}
+.seg .in.on{background:var(--btn-press);color:var(--fg)}
+.seg .in:focus-within{color:var(--fg)}
+.seg .in input{font:inherit;width:48px;height:24px;padding:0 6px;border:0;border-radius:var(--r-badge);background:var(--btn);color:inherit;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.seg .in input:focus{background:var(--btn-hover)}
+.seg .in.on input{background:transparent}
+.seg .in input::-webkit-inner-spin-button,.seg .in input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.seg .in .unit{height:24px;min-width:32px;padding:0 4px;border-radius:var(--r-badge);color:inherit;font-weight:500} /* 일·개월이 바뀌어도 폭 그대로 */
+.seg .in .unit:hover:not(:disabled){background:var(--btn-hover);color:var(--fg)}
+.seg .in .step{width:24px;height:24px;padding:0;justify-content:center;border-radius:var(--r-badge);color:inherit;
+  transition:background-color var(--t-hover) var(--ease),color var(--t-hover) var(--ease),transform var(--t-row) var(--spring)}
+.seg .in .step:hover:not(:disabled){background:var(--btn-hover);color:var(--fg)}
+.seg .in .step:active:not(:disabled){background:var(--btn-press);transform:scale(.97)}
+.seg .in .step svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* 꺼진 칸은 통째로 45% 한 번만(안쪽 단추가 한 번 더 흐려지지 않게) */
+.seg .in:has(input:disabled){opacity:.45;cursor:not-allowed}
+.seg .in:has(input:disabled) button:disabled{opacity:1}
+.seg .in input:disabled{cursor:not-allowed}
+
+/* ---- 상태 배지: 눌리지 않는 값 표시. 높이 22, 모서리 5, 선 없음, 앞에 6px 점. 점은 상태를 뜻할 때만 ---- */
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 7px;border-radius:var(--r-badge);font-size:12px;font-weight:500;white-space:nowrap;background:var(--active);color:var(--fg-2)}
+.badge .d{width:6px;height:6px;border-radius:9999px;background:currentColor;opacity:.7}
+.badge.ok,.badge.warn,.badge.bad,.badge.info{background:color-mix(in oklab,var(--surface) 82%,var(--tone));color:color-mix(in oklab,var(--fg) 20%,var(--tone))}
+.badge.ok{--tone:var(--ok)} .badge.warn{--tone:var(--warn)} .badge.bad{--tone:var(--bad)} .badge.info{--tone:var(--info)}
+.badge.ok .d,.badge.warn .d,.badge.bad .d,.badge.info .d{background:var(--tone);opacity:1}
+/* 일하는 중에만 도는 고리 */
+.spin{width:10px;height:10px;border-radius:9999px;border:2px solid color-mix(in oklab,var(--fg) 25%,transparent);border-top-color:var(--fg);animation:cui-spin .8s linear infinite}
+@keyframes cui-spin{to{transform:rotate(360deg)}}
+
+/* ---- 카드: 1px 선만, 그림자 없음, 모서리 18. 카드 안에 카드를 넣지 않는다(안은 간격·글자·가는 선으로 묶음) ---- */
+.card{border:1px solid var(--border);border-radius:var(--r-surface);background:var(--surface)}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--border);min-height:63px}
+.card-h h2{font-size:14px;font-weight:500}
+.card-h .meta{color:var(--fg-3);font-size:13px}
+.card-h .right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-b{padding:16px 24px}
+.hint{font-size:12px;color:var(--fg-3)}
+.empty{padding:48px 24px;text-align:center;color:var(--fg-3)}
+
+/* ---- 입력 칸: 선만으로 보이는 것이라 선이 진하다(edge). 높이 36, 좌우 12 ---- */
+.field{font:inherit;font-size:13px;height:var(--h-md);padding:0 12px;border:1px solid var(--edge);border-radius:var(--r-control);background:transparent;color:var(--fg);transition:border-color var(--t-hover) var(--ease)}
+.field.sm{height:var(--h-sm)}
+.field::placeholder{color:var(--fg-3)}
+.field:hover{border-color:color-mix(in oklab,var(--edge) 60%,var(--fg))}
+.field:focus{border-color:var(--fg-2)}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;min-height:var(--h-sm)}
+.check input{width:16px;height:16px;accent-color:var(--primary)}
+.check:has(input:disabled){cursor:not-allowed}
+
+/* ---- 표: 머리는 작은 흐린 글자, 줄은 가는 선, 올린 줄은 hover 면. 가로 스크롤은 가급적 안 생기게 글을 줄바꿈하고, .scroll은 그래도 넘칠 때의 마지막 받침 ---- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;font-size:12px;font-weight:500;color:var(--fg-3);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border-subtle);vertical-align:top}
+tbody tr{transition:background-color var(--t-row) var(--ease)}
+tbody tr:hover{background:var(--hover)}
+tbody tr:last-child td{border-bottom:none}
+
+/* ---- 알림 띠: 떠 있는 칸이라 그림자와 가는 선. 96%에서 6px 올라오며 280ms, 나갈 때 160ms. 자리는 왼쪽 아래 ---- */
+.toast{position:fixed;left:24px;bottom:24px;max-width:min(420px,calc(100vw - 48px));background:var(--raised);color:var(--fg);border:1px solid var(--border);border-radius:var(--r-panel);box-shadow:var(--float);padding:10px 14px;font-size:13px;pointer-events:none;z-index:50;
+  opacity:0;transform:translateY(6px) scale(.96);transition:opacity var(--t-leave) var(--ease),transform var(--t-leave) var(--ease)}
+.toast[data-kind="bad"]{border-color:color-mix(in oklab,var(--border) 40%,var(--bad))}
+.toast[data-open]{opacity:1;transform:none;transition:opacity var(--t-pop) var(--spring),transform var(--t-pop) var(--spring)}
+
+/* ---- ⓘ 안내: 기능 설명은 화면 글로 두지 않고 이름 옆 이 아이콘에 올렸을 때 말풍선으로만 (허브 infoIcon과 같은 꼴) ---- */
+.info{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;margin-left:2px;vertical-align:-5px;border-radius:9999px;color:var(--fg-3);cursor:help;transition:color var(--t-hover) var(--ease)}
+.info:hover,.info:focus-visible{color:var(--fg)}
+.info:focus-visible{outline-offset:0}
+.info svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 말풍선: 화면에 하나, 떠 있는 칸이라 가는 선과 그림자. 확인 창 위에도 뜸 */
+.tip{position:fixed;left:0;top:0;z-index:60;max-width:320px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r-item);background:var(--raised);color:var(--fg);font-size:12px;line-height:1.5;font-weight:400;white-space:pre-line;pointer-events:none;box-shadow:var(--float);
+  opacity:0;transform:translateY(6px) scale(.96);transition:opacity var(--t-leave) var(--ease),transform var(--t-leave) var(--ease)}
+.tip[data-open]{opacity:1;transform:none;transition:opacity var(--t-pop) var(--spring),transform var(--t-pop) var(--spring)}
+
+/* 움직임 줄이기: 끝 상태와 반응은 남기고 움직임만 뺀다 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important}
+  .btn:active:not(:disabled),.tog:active:not(:disabled),.sort:active,.seg .in .step:active:not(:disabled){transform:none}
+  .spin{animation:none}
+}
+
+/* ================= 드라이브 정리: 이 화면 전용 배치 (색·크기·시간은 위 변수만 씀) ================= */
+body{font-family:Pretendard,'Malgun Gothic',Inter,ui-sans-serif,system-ui,sans-serif;overflow:hidden}
+.win{height:100vh;display:flex;flex-direction:column;min-width:0}
+.top,.bot{display:flex;align-items:center;gap:10px;padding:0 20px;height:56px;flex:none;border-bottom:1px solid var(--border)}
+.bot{border-bottom:0;border-top:1px solid var(--border);height:60px}
+.ttl{font-weight:500;font-size:14px;white-space:nowrap}
+.ver{font-size:12px;color:var(--fg-3);white-space:nowrap}
+.sp{flex:1}
+.lbl{color:var(--fg-3);white-space:nowrap}
+.mid{flex:1;display:flex;min-height:0}
+
+/* 업데이트 배너: 머리 바로 아래 한 줄. 높이로 펼치고(--t-open) 접음(220ms), 글자는 살짝 흐렸다 나타남 */
+.upd{flex:none;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 220ms var(--ease),opacity 220ms var(--ease)}
+.upd[data-open]{grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--t-open) var(--ease),opacity var(--t-open) var(--ease)}
+.upd-in{overflow:hidden;min-height:0}
+.upd-r{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.upd-r .h{font-weight:500;white-space:nowrap}
+.upd-r .s{color:var(--fg-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upd-r .s.warn,.set .warn{color:var(--warn)}
+.upd-r .h.bad,.set .bad{color:var(--bad)}
+.set .good{color:var(--ok)}
+.upd-r .btn{flex:none}
+.pbar{flex:0 1 160px;height:4px;border-radius:9999px;background:var(--btn-press);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:9999px;background:var(--primary);transform-origin:left;transform:scaleX(var(--at,0));transition:transform var(--t-state) linear}
+
+/* 왼쪽 칸: 드라이브 · 갈래 · 두는 것 */
+.side{width:250px;flex:none;border-right:1px solid var(--border);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.side>*{flex-shrink:0}
+.sec{color:var(--fg-3);font-size:12px;padding:6px 8px 4px;display:flex;align-items:center}
+.sec.gap{margin-top:auto;padding-top:20px}
+#drives,#cats{display:flex;flex-direction:column;gap:2px}
+.drv{display:flex;gap:8px;padding:0 8px;height:32px;min-height:32px;border-radius:var(--r-item);transition:background-color var(--t-row) var(--ease)}
+.drv:hover{background:var(--hover)}
+.drv em{font-style:normal;color:var(--fg-3)}
+.drv .nmv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* 드라이브 밑 줄: Windows가 쓰는 큰 파일(재기만 하고 목록에 안 넣음). 왼쪽은 체크 칸 폭만큼 들여 이름 줄에 맞춤 */
+.sysl{display:flex;align-items:center;gap:8px;height:22px;padding:0 8px 0 32px;color:var(--fg-3);font-size:12px;white-space:nowrap}
+.v{margin-left:auto;color:var(--fg-3);font-size:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.cat{font:inherit;font-size:13px;text-align:left;width:100%;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;height:32px;padding:0 10px;border-radius:var(--r-item);color:var(--fg-2);
+  transition:background-color var(--t-state) var(--ease),color var(--t-state) var(--ease),transform var(--t-row) var(--spring)}
+.cat:hover{background:var(--hover);color:var(--fg)}
+.cat:active{transform:scale(.98)}
+.cat[aria-pressed="true"]{background:var(--btn-press);color:var(--fg)}
+
+/* 목록 */
+.list{flex:1;display:flex;flex-direction:column;min-width:0;container-type:inline-size;container-name:list}
+.scroller{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.lh{position:sticky;top:0;z-index:2;background:var(--page);display:flex;align-items:center;gap:10px;height:44px;padding:0 20px;border-bottom:1px solid var(--border);color:var(--fg-3);font-size:12px}
+.lh .check span{color:var(--fg);font-size:13px;white-space:nowrap}
+/* 머리 칸 정렬 단추: 고른 칸만 글자색이 진하고 화살표가 붙음 */
+.sort{font:inherit;color:inherit;height:var(--h-sm);padding:0;border:0;background:transparent;cursor:pointer;white-space:nowrap;
+  transition:color var(--t-hover) var(--ease),transform var(--t-row) var(--spring)}
+.sort:hover,.sort[aria-pressed="true"]{color:var(--fg)}
+.sort:active{transform:scale(.97)}
+.sort[data-dir="desc"]::after{content:" ↓"}
+.sort[data-dir="asc"]::after{content:" ↑"}
+.rows{padding:4px 8px}
+.r{display:flex;align-items:center;gap:10px;height:66px;padding:0 12px;border-radius:var(--r-item);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 66px;
+  transition:background-color var(--t-row) var(--ease)}
+.r:hover,.r:focus-within{background:var(--hover)}
+.r input,.lh input{width:16px;height:16px;flex:none;accent-color:var(--primary);cursor:pointer}
+.r input:disabled,.lh input:disabled{cursor:not-allowed;opacity:.45}
+.r.off,.r.lock{cursor:not-allowed} /* 체크할 수 없는 줄: 줄을 눌러도 반응 없음(줄 안 단추는 그대로) */
+.r.off .nm,.r.off .l2,.r.off>.c-cat,.r.off>.c-drv,.r.off>.c-sz,.r.off>.c-dt{opacity:.45}
+.col,.r>span{flex:none}
+.r>.nmw{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:center;gap:4px}
+.nmi{flex:1 1 0;min-width:0;height:100%;position:relative;display:flex;align-items:center;gap:8px}
+.nmt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.nml{display:flex;align-items:baseline;gap:8px;min-width:0}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.nml>.nm{flex:0 0 auto;max-width:100%}
+.pth{color:var(--fg-3);font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;direction:rtl;text-align:left}
+.r.off .pth{opacity:.45}
+/* 둘째 글줄: 종류 · 기간(또는 까닭). 자리가 모자라면 종류만 줄임표로 줄고 사이 점·기간은 안 줄어듦. 오래 안 씀의 기간만 진하게 */
+.l2{display:flex;align-items:baseline;min-width:0;overflow:hidden;color:var(--fg-2);font-size:12px;line-height:1.3;white-space:nowrap}
+.l2 .k{flex:0 100 auto;min-width:1.1em;overflow:hidden;text-overflow:ellipsis} /* 줄임표 한 글자 폭은 남김(더 줄면 글자가 잘려 보임) */
+.l2 .dot,.l2 .w{flex:none;white-space:pre}
+.r[data-cat="unused"] .l2 .w{color:var(--fg);font-weight:500}
+/* 줄 단추: 올리거나 키보드로 들어오면 이름 칸 오른쪽 끝에 나타남. 줄 높이·칸 폭은 그대로. 설치된 프로그램 줄의 제거 단추는 늘 보임 */
+.rb{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;gap:4px;padding-left:10px;background:color-mix(in oklab,var(--page) 95%,var(--fg));opacity:0;pointer-events:none;transition:opacity var(--t-hover) var(--ease)}
+.r:hover .rb,.r:focus-within .rb{opacity:1;pointer-events:auto}
+/* 단추가 나타난 동안 이름·자리 글이 단추 밑에 깔리지 않게 그 폭만큼 비움 */
+.r:hover .nmt,.r:focus-within .nmt{padding-right:132px}
+.c-cat{width:90px}.c-drv{width:64px}.c-sz{width:80px;text-align:right}.c-dt{width:110px;text-align:right}.c-st{width:176px;display:flex;gap:6px;justify-content:flex-start;padding-left:16px}
+#lh .c-st{align-items:center;gap:0}
+.r .c-cat,.r .c-drv,.r .c-dt{color:var(--fg-2)}
+.r .c-cat,.r .c-dt{white-space:nowrap}
+.kp{font-size:12px;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.r.keep{cursor:default;height:50px;contain-intrinsic-size:auto 50px} /* 항상 두기 목록은 한 글줄 */
+.r.keep .nm{flex:none;max-width:45%}
+/* 항상 두기 목록 위: 폴더 경로 칸과 탐색기 메뉴 상태 */
+.keepbar{display:flex;align-items:center;gap:8px;padding:12px 20px 8px;flex-wrap:wrap}
+.keepbar[hidden]{display:none}
+.keepbar .path{font:inherit;font-size:12px;flex:1 1 220px;min-width:0;height:var(--h-sm);padding:0 10px;border:1px solid var(--edge);border-radius:var(--r-control);background:transparent;color:var(--fg)}
+.keepbar .path:focus{outline:2px solid var(--focus);outline-offset:1px}
+.keepbar .path::placeholder{color:var(--fg-3)}
+.menust{display:inline-flex;align-items:center;gap:6px;color:var(--fg-2);font-size:12px;white-space:nowrap}
+.menust .v{color:var(--fg)}
+.menust .dot{width:8px;height:8px;border-radius:50%;background:var(--fg-3)}
+.menust[data-state="on"] .dot{background:var(--ok)}
+.menust[data-state="other"] .dot,.menust[data-state="unknown"] .dot{background:var(--warn)}
+.empty{padding:64px 24px}
+
+.sum{color:var(--fg-2);margin-right:6px;white-space:nowrap}
+
+/* 떠 있는 칸(확인·결과): 96%에서 6px 올라오며 --t-pop, 나갈 때 --t-leave */
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in oklab,var(--page) 72%,transparent);opacity:0;pointer-events:none;transition:opacity var(--t-leave) var(--ease)}
+.overlay[data-open]{opacity:1;pointer-events:auto;transition:opacity var(--t-pop) var(--ease)}
+.dialog{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--border);border-radius:var(--r-surface);box-shadow:var(--float);
+  opacity:0;transform:translateY(6px) scale(.96);transition:opacity var(--t-leave) var(--ease),transform var(--t-leave) var(--ease)}
+.overlay[data-open] .dialog{opacity:1;transform:none;transition:opacity var(--t-pop) var(--spring),transform var(--t-pop) var(--spring)}
+.dlg-h{padding:20px 24px 4px;font-size:14px;font-weight:500}
+.dlg-b{padding:12px 24px 4px;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px 20px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;column-gap:16px}
+.kv dt{color:var(--fg-2)}
+.kv dd{text-align:right;white-space:nowrap}
+.gain{color:color-mix(in oklab,var(--fg) 20%,var(--ok));margin-left:10px}
+.sub{color:var(--fg-3);font-size:12px;padding:14px 0 4px;margin-top:12px;border-top:1px solid var(--border);display:flex;align-items:center}
+.pick{display:flex;align-items:center;gap:10px;min-height:42px;padding:4px 0}
+.pick .nm{flex:1}
+.pick .sz{color:var(--fg-2);white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.metric .k{color:var(--fg-3);font-size:12px}
+.metric .n{font-size:22px;font-weight:500;line-height:1.3;white-space:nowrap}
+.logline{margin-top:16px;font-size:12px;color:var(--fg-3);overflow-wrap:anywhere}
+/* 설정: 이름 | 값·입력 칸 한 줄씩 */
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;row-gap:6px;align-items:center}
+.set dt{color:var(--fg-2);white-space:nowrap;min-height:var(--h-sm);display:flex;align-items:center}
+.set dd{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;min-height:var(--h-sm);text-align:right}
+.set .field{width:240px;min-width:0;font-size:12px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 0 4px;margin-top:12px;border-top:1px solid var(--border)}
+.working{display:flex;align-items:center;gap:10px;padding:8px 0 4px;color:var(--fg-2)}
+
+/* 좁은 창: 작아지기 전에 칸을 뺌 */
+@container list (max-width:760px){.c-cat{display:none}}
+@container list (max-width:640px){.c-dt{display:none}.c-st{width:156px;padding-left:10px}}
+@media (max-width:900px){
+  .side{width:212px}
+  .top .lbl,.top .lbl + .info{display:none}
+  .top,.bot,.lh,.upd-r{padding-left:16px;padding-right:16px}
+}

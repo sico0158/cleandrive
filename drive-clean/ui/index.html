@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko" data-state="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>드라이브 정리</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="win">
+  <header class="top">
+    <b class="ttl">드라이브 정리</b><span class="ver num" id="appVer" hidden></span>
+    <span class="badge" id="scanBadge" hidden><i class="spin"></i><span id="scanText">검사 중</span></span>
+    <span class="sp"></span>
+    <span class="lbl" id="monthsLabel">미사용 기간</span><span class="info" data-info="period"></span>
+    <div class="seg" id="months" role="group" aria-labelledby="monthsLabel">
+      <button type="button" data-m="6">6개월</button>
+      <button type="button" data-m="12">1년</button>
+      <button type="button" data-m="24">2년</button>
+      <span class="in" id="monthsBox"><button type="button" class="step" id="monthsDown" tabindex="-1" aria-label="1 감소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><input type="text" id="monthsIn" role="spinbutton" maxlength="8" autocomplete="off" spellcheck="false" aria-labelledby="monthsLabel"><button type="button" class="step" id="monthsUp" tabindex="-1" aria-label="1 증가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" class="unit" id="monthsUnit">개월</button></span>
+    </div>
+    <button type="button" class="btn sm outline" id="stop" hidden>검사 중지</button>
+    <button type="button" class="btn sm outline" id="rescan">다시 검사</button>
+    <button type="button" class="btn sm ghost" id="settingsBtn">설정</button>
+  </header>
+  <section class="upd" id="updateBar" aria-label="업데이트" hidden><div class="upd-in"><div class="upd-r" id="updateRow"></div></div></section>
+  <div class="mid">
+    <aside class="side">
+      <div class="sec">드라이브<span class="info" data-info="drives"></span></div>
+      <div id="drives"></div>
+      <div class="sec">분류<span class="info" data-info="cats"></span></div>
+      <div id="cats"></div>
+      <div class="sec gap">제외<span class="info" data-info="keep"></span></div>
+      <button type="button" class="cat" id="keepBtn" aria-pressed="false"><span>제외 목록</span><span class="v num" id="keepN">0</span></button>
+    </aside>
+    <main class="list">
+      <div class="scroller" id="scroller">
+        <div class="lh" id="lh">
+          <label class="check"><input type="checkbox" id="all"><span id="found">항목 0건</span></label>
+          <button type="button" class="tog" id="onlyChecked" aria-pressed="false" data-n="0">선택 항목만<span class="n num" id="onlyN">0</span></button><span class="info" data-info="only" id="onlyInfo"></span>
+          <span class="sp"></span>
+          <span class="col c-cat">분류</span><span class="col c-drv">드라이브</span><button type="button" class="col c-sz sort" data-sort="size" aria-pressed="true" data-dir="desc">크기</button><button type="button" class="col c-dt sort" data-sort="date" aria-pressed="false">마지막 사용</button><span class="col c-st">판정<span class="info" data-info="verdict"></span></span>
+        </div>
+        <div class="keepbar" id="keepBar" hidden>
+          <input type="text" class="path mono" id="keepPath" autocomplete="off" spellcheck="false" placeholder="폴더 경로" aria-label="폴더 경로">
+          <button type="button" class="btn sm outline" id="keepPick">폴더 선택</button>
+          <button type="button" class="btn sm primary" id="keepAdd" disabled>추가</button><span class="info" data-info="keepPath"></span>
+          <span class="sp"></span>
+          <span class="menust" id="menuState" data-state="off"><span class="dot"></span>탐색기 메뉴 <span class="v" id="menuText">꺼짐</span></span>
+          <button type="button" class="btn sm ghost" id="menuBtn">켜기</button><span class="info" data-info="menu"></span>
+        </div>
+        <div class="rows" id="rows"></div>
+      </div>
+    </main>
+  </div>
+  <footer class="bot">
+    <div class="seg" id="delMode" role="group" aria-label="삭제 방식"><button type="button" data-recycle="1" aria-pressed="true">휴지통으로 이동</button><button type="button" data-recycle="0" aria-pressed="false">영구 삭제</button></div><span class="info" data-info="delMode"></span>
+    <span class="sp"></span>
+    <span class="sum num" id="sum">선택 0건</span>
+    <button type="button" class="btn primary" id="remove" disabled>제거</button>
+    <button type="button" class="btn ghost" id="close">닫기</button>
+  </footer>
+</div>
+<div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

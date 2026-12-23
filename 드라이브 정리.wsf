@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Starts drive-clean/server.mjs with no console window. Keep this file ASCII only.
+     Job "Keep" (the Explorer folder menu when there is no exe): wscript "<this file>" //job:Keep "<folder>"
+     runs drive-clean/keep-cli.mjs add "<folder>" hidden and shows the result. -->
+<package>
+<job id="DriveClean">
+<script language="JScript"><![CDATA[
+(function () {
+  var sh = new ActiveXObject("WScript.Shell");
+  var fso = new ActiveXObject("Scripting.FileSystemObject");
+  var dir = fso.GetParentFolderName(WScript.ScriptFullName);
+  var server = fso.BuildPath(fso.BuildPath(dir, "drive-clean"), "server.mjs");
+  var title = "\uB4DC\uB77C\uC774\uBE0C \uC815\uB9AC";
+  if (!fso.FileExists(server)) {
+    sh.Popup("server.mjs \uC5C6\uC74C\n" + server, 0, title, 48);
+    return;
+  }
+  var own = fso.BuildPath(fso.BuildPath(dir, "runtime"), "node.exe");
+  var node = fso.FileExists(own) ? "\"" + own + "\"" : "node";
+  try {
+    // an update that was cut off is undone first (server.mjs itself may be one of the half-written files)
+    var home = sh.ExpandEnvironmentStrings("%DRIVE_CLEAN_HOME%");
+    if (home === "%DRIVE_CLEAN_HOME%") home = fso.BuildPath(sh.ExpandEnvironmentStrings("%LOCALAPPDATA%"), "drive-clean");
+    if (fso.FileExists(home + "\\updates\\swap.json") || fso.FileExists(fso.BuildPath(fso.BuildPath(dir, ".update-prev"), "swap.json"))) {
+      var swap = fso.BuildPath(fso.BuildPath(dir, "drive-clean"), "swap.mjs");
+      var held = fso.BuildPath(fso.BuildPath(fso.BuildPath(dir, ".update-prev"), "drive-clean"), "swap.mjs");
+      var spare = fso.BuildPath(fso.BuildPath(fso.BuildPath(dir, ".update-prev"), "runtime"), "node.exe");
+      // the copies kept for going back are whole, the ones in place may not be
+      var code = sh.Run((fso.FileExists(spare) ? "\"" + spare + "\"" : node) + " \"" + (fso.FileExists(held) ? held : swap) + "\" --recover --data \"" + home + "\" --pkg \"" + dir + (/\\$/.test(dir) ? "." : "") + "\"", 0, true);
+      if (code === 5) { sh.Popup("\uC5C5\uB370\uC774\uD2B8 \uC801\uC6A9 \uC911", 0, title, 64); return; }
+      if (code === 6) { sh.Popup("\uC5F4\uB9B0 \uCC3D\uC744 \uB2EB\uACE0 \uB2E4\uC2DC \uC2E4\uD589\uD558\uC138\uC694.", 0, title, 48); return; }
+      if (code === 9) sh.Popup("\uB2E4\uB978 \uD3F4\uB354\uC758 \uC5C5\uB370\uC774\uD2B8\uAC00 \uC911\uB2E8\uB428", 0, title, 48);
+      if (code === 7 || code === 8) { sh.Popup("\uC5C5\uB370\uC774\uD2B8 \uBCF5\uAD6C \uC2E4\uD328: \uB2E4\uC2DC \uC124\uCE58 \uD544\uC694", 0, title, 48); return; }
+    }
+    // 0 = hidden window, false = do not wait
+    sh.Run(node + " \"" + server + "\"", 0, false);
+  } catch (e) {
+    sh.Popup("Node.js \uC5C6\uC74C", 0, title, 48);
+  }
+})();
+]]></script>
+</job>
+<job id="Keep">
+<script language="JScript"><![CDATA[
+(function () {
+  var sh = new ActiveXObject("WScript.Shell");
+  var fso = new ActiveXObject("Scripting.FileSystemObject");
+  var dir = fso.GetParentFolderName(WScript.ScriptFullName);
+  var cli = fso.BuildPath(fso.BuildPath(dir, "drive-clean"), "keep-cli.mjs");
+  var title = "\uB4DC\uB77C\uC774\uBE0C \uC815\uB9AC";
+  if (WScript.Arguments.Count() !== 1) return;
+  var folder = WScript.Arguments(0);
+  if (!fso.FileExists(cli)) {
+    sh.Popup("keep-cli.mjs \uC5C6\uC74C\n" + cli, 0, title, 48);
+    return;
+  }
+  // a trailing backslash ("D:\") would escape the closing quote
+  var arg = /\\$/.test(folder) ? folder + "\\" : folder;
+  var own = fso.BuildPath(fso.BuildPath(dir, "runtime"), "node.exe");
+  var node = fso.FileExists(own) ? "\"" + own + "\"" : "node";
+  var code;
+  try {
+    // 0 = hidden window, true = wait for the exit code
+    code = sh.Run(node + " \"" + cli + "\" add \"" + arg + "\"", 0, true);
+  } catch (e) {
+    sh.Popup("Node.js \uC5C6\uC74C", 0, title, 48);
+    return;
+  }
+  // exit codes of keep-cli.mjs: 2 not a drive folder, 6 missing, 7 not a folder, 3 keep.json unreadable or busy
+  var why = { 2: "\uB4DC\uB77C\uC774\uBE0C \uD3F4\uB354 \uC544\uB2D8", 6: "\uD3F4\uB354 \uC5C6\uC74C",
+    7: "\uD3F4\uB354 \uC544\uB2D8", 3: "keep.json \uC77D\uAE30 \uC2E4\uD328" };
+  if (code === 0) sh.Popup("\uC81C\uC678 \uBAA9\uB85D\uC5D0 \uCD94\uAC00\uB428\n" + folder, 0, title, 64);
+  else sh.Popup("\uC81C\uC678 \uBAA9\uB85D \uCD94\uAC00 \uC2E4\uD328" + (why[code] ? ": " + why[code] : "") + "\n" + folder, 0, title, 48);
+})();
+]]></script>
+</job>
+</package>
